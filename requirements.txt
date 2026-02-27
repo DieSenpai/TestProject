@@ -1,0 +1,7 @@
+pydantic
+pydantic-settings
+starlette
+sqlalchemy
+fastapi
+uvicorn[standard]
+asyncpg
