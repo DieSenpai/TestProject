@@ -1,3 +1,6 @@
+networks:
+  wallet_network:
+
 services:
   prod_db:
     image: postgres:latest
@@ -8,6 +11,8 @@ services:
       POSTGRES_DB: wallet_db
     ports:
       - "5432:5432"
+    networks:
+      - wallet_network
 
   test_db:
     image: postgres:latest
@@ -17,7 +22,9 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: test_wallet_db
     ports:
-      - "5433:5432"
+      - "5433:5433"
+    networks:
+      - wallet_network
 
   app:
     build:
@@ -31,6 +38,20 @@ services:
     restart: unless-stopped
     depends_on:
       - prod_db
+    networks:
+      - wallet_network
+
+  test:
+    build: .
+    container_name: wallet_test
+    command: pytest tests/ -v --cov=app --cov-report=term-missing
+    volumes:
+      - .:/app
+    depends_on:
+      - test_db
+      - app
+    networks:
+      - wallet_network
 
 volumes:
   postgres_data:

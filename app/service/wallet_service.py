@@ -13,30 +13,26 @@ class WalletService:
 
 
     async def getWallet(self, walletUuid, useBlock):
-        query = select(Wallet).where(Wallet.uuid == walletUuid)
         if useBlock:
-            query.with_for_update()
+            query = select(Wallet).where(Wallet.uuid == walletUuid).with_for_update()
+        else:
+            query = select(Wallet).where(Wallet.uuid == walletUuid)
 
         result = await self.db.execute(query)
-        if not result:
+        try:
+            return result.scalar_one()
+        except:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Wallet not found"
             )
-        return result.scalar_one()
 
-
-    async def getBalance(self, walletUuid):
-        wallet = await self.getWallet(walletUuid, False)
-        if not wallet:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Wallet not found")
-        return wallet.balance
 
     async def createWallet(self) -> Wallet:
-        wallet = Wallet()
-        self.db.add(wallet)
-        await self.db.commit()
-        await self.db.refresh(wallet)
+        async with self.db.begin():
+            wallet = Wallet()
+            self.db.add(wallet)
+            await self.db.flush()
         return wallet
 
 
@@ -53,7 +49,5 @@ class WalletService:
                         detail="Insufficient funds"
                     )
                 wallet.balance -= amount
-
             await self.db.flush()
-            await self.db.refresh(wallet)
-            return wallet
+        return wallet

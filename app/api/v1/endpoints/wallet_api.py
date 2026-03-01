@@ -20,5 +20,5 @@ async def createWallet(db = Depends(get_db)):
 @router.post('/wallets/{walletUuid}/operation', response_model=WalletResponse)
 async def processOperation(walletUuid, operationRequest: OperationRequest, db = Depends(get_db)):
     service = WalletService(db)
-    return await service.processOperation(walletUuid, operationRequest.operation, operationRequest.amount)
+    return await service.processOperation(walletUuid, operationRequest.operationType, operationRequest.amount)
 

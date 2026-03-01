@@ -8,15 +8,13 @@ from app.core.database import Base, engine
 
 @asynccontextmanager
 async def lifespan(*args, **kwargs):
-    # Load the ML model
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
     yield
-    print("CLEAR SHIT")
 
 
 app = FastAPI(title="TestProject", version="1", lifespan=lifespan)
-app.include_router(router, prefix="/v1")
+app.include_router(router, prefix="/api/v1")
 
 
 @app.get("/")

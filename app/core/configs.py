@@ -14,12 +14,8 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = "prod_db"
     POSTGRES_PORT: str = "5432"
 
-    DATABASE_URl: Optional[str] = None
-
     @property
     def databaseUrl(self):
-        if self.DATABASE_URl:
-            return self.DATABASE_URl
         return f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
 
 settings = Settings()

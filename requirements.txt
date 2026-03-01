@@ -5,3 +5,7 @@ sqlalchemy
 fastapi
 uvicorn[standard]
 asyncpg
+pytest
+pytest-asyncio
+pytest-cov
+httpx
